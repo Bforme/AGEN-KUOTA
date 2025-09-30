@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Pulsa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #fce4ec, #f8bbd0);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 360px;
+    }
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    /* operator card */
+    .operators {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .operator {
+      flex: 1;
+      margin: 0 5px;
+      padding: 10px;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .operator img {
+      max-width: 50px;
+      height: auto;
+      margin-bottom: 5px;
+    }
+    .operator span {
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .operator.active {
+      border-color: #ff4081;
+      background: #ffe4f0;
+    }
+
+    /* nominal */
+    .input-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    input {
+      font-size: 18px;
+      padding: 10px;
+      width: 150px;
+      text-align: right;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      margin: 0 5px;
+      padding: 10px 15px;
+      font-size: 20px;
+      border: none;
+      border-radius: 8px;
+      background: #ff4081;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #e91e63;
+    }
+    .order-btn {
+      margin-top: 20px;
+      width: 100%;
+      background: #4caf50;
+      font-size: 18px;
+    }
+    .order-btn:hover {
+      background: #388e3c;
+    }
+
+    /* modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      width: 300px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    .modal-content img {
+      max-width: 80px;
+      margin-bottom: 15px;
+    }
+    .modal-content h3 {
+      margin: 10px 0;
+      color: #333;
+    }
+    .close-btn {
+      margin-top: 15px;
+      background: #ff4081;
+      font-size: 16px;
+      padding: 8px 20px;
+    }
+    .close-btn:hover {
+      background: #e91e63;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Order Pulsa</h2>
+
+    <!-- Pilih Operator -->
+    <div class="operators">
+      <div class="operator active" onclick="pilihOperator(this, 'Axis', 'https://upload.wikimedia.org/wikipedia/commons/8/8c/Axis_logo.svg')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/8/8c/Axis_logo.svg" alt="Axis">
+        <span>Axis</span>
+      </div>
+      <div class="operator" onclick="pilihOperator(this, 'XL', 'https://upload.wikimedia.org/wikipedia/commons/3/3e/XL_logo.svg')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/3/3e/XL_logo.svg" alt="XL">
+        <span>XL</span>
+      </div>
+      <div class="operator" onclick="pilihOperator(this, 'Indosat', 'https://upload.wikimedia.org/wikipedia/commons/0/05/Indosat_Ooredoo_logo.svg')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/Indosat_Ooredoo_logo.svg" alt="Indosat">
+        <span>Indosat</span>
+      </div>
+    </div>
+
+    <!-- Nominal -->
+    <div class="input-box">
+      <button onclick="kurang()">-</button>
+      <input type="text" id="nominal" value="1000" readonly>
+      <button onclick="tambah()">+</button>
+    </div>
+
+    <button class="order-btn" onclick="selesai()">Pesan Sekarang</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <img id="modalLogo" src="" alt="Logo Operator">
+      <h3 id="modalText"></h3>
+      <button class="close-btn" onclick="tutupModal()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    let operatorDipilih = "Axis";
+    let logoDipilih = "https://upload.wikimedia.org/wikipedia/commons/8/8c/Axis_logo.svg";
+
+    function pilihOperator(el, nama, logo) {
+      document.querySelectorAll('.operator').forEach(op => op.classList.remove('active'));
+      el.classList.add('active');
+      operatorDipilih = nama;
+      logoDipilih = logo;
+    }
+
+    function tambah() {
+      let nominal = document.getElementById("nominal");
+      let value = parseInt(nominal.value);
+      value += 1000;
+      nominal.value = value;
+    }
+
+    function kurang() {
+      let nominal = document.getElementById("nominal");
+      let value = parseInt(nominal.value);
+      if (value > 1000) { 
+        value -= 1000;
+        nominal.value = value;
+      }
+    }
+
+    function selesai() {
+      let nominal = document.getElementById("nominal").value;
+      document.getElementById("modalLogo").src = logoDipilih;
+      document.getElementById("modalText").textContent = 
+        "Pesanan pulsa " + operatorDipilih + " Rp " + nominal + " berhasil!";
+      document.getElementById("modal").style.display = "flex";
+    }
+
+    function tutupModal() {
+      document.getElementById("modal").style.display = "none";
+      window.close(); // opsional
+    }
+  </script>
+</body>
+</html>
